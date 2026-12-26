@@ -87,7 +87,8 @@ func verifyJWT(token string) (*Payload, error) {
 
 	// 2. 署名を検証
 	signatureExpected := createSignature(headerEncoded, payloadEncoded)
-	if signatureReceived != signatureExpected {
+	// 一致した文字数が処理時間から推測されないよう、一定時間で比較する（タイミング攻撃対策）
+	if !hmac.Equal([]byte(signatureReceived), []byte(signatureExpected)) {
 		return nil, fmt.Errorf("署名が一致しません（改ざんの可能性）")
 	}
 
